@@ -1,0 +1,50 @@
+name: Build Stable FRANK SNES M2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - uses: actions/checkout@v5
+        with:
+          repository: raspberrypi/pico-sdk
+          ref: 2.2.0
+          path: pico-sdk
+
+      - name: Install toolchain and submodules
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential
+          git -C pico-sdk submodule update --init --depth 1 lib/tinyusb
+
+      - name: Build M2 378MHz (PSRAM 100MHz)
+        env:
+          PICO_SDK_PATH: ${{ github.workspace }}/pico-sdk
+        run: |
+          cmake -S . -B build_378 -DBOARD_VARIANT=M2 -DCPU_SPEED=378 -DPSRAM_SPEED=100 -DHDMI_DRIVER=PIO
+          cmake --build build_378 -j"$(nproc)"
+          mkdir -p out
+          cp build_378/*.uf2 out/frank-snes_m2_378mhz_psram100.uf2
+
+      - name: Build M2 252MHz (PSRAM 84MHz)
+        env:
+          PICO_SDK_PATH: ${{ github.workspace }}/pico-sdk
+        run: |
+          cmake -S . -B build_252 -DBOARD_VARIANT=M2 -DCPU_SPEED=252 -DPSRAM_SPEED=84 -DHDMI_DRIVER=PIO
+          cmake --build build_252 -j"$(nproc)"
+          cp build_252/*.uf2 out/frank-snes_m2_252mhz_psram84.uf2
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-m2-stable
+          files: out/*.uf2
