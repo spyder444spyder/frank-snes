@@ -26,19 +26,20 @@ jobs:
           sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential
           git -C pico-sdk submodule update --init --depth 1 lib/tinyusb
 
-      - name: Build M2 378MHz PSRAM 84MHz 1.45V
+      - name: Build M2 378MHz PSRAM 84MHz 1.50V
         env:
           PICO_SDK_PATH: ${{ github.workspace }}/pico-sdk
         run: |
-          sed -i 's/VREG_VOLTAGE_1_60/VREG_VOLTAGE_1_45/g' CMakeLists.txt
+          sed -i 's/VREG_VOLTAGE_1_60/VREG_VOLTAGE_1_50/g' CMakeLists.txt
           cmake -S . -B build_378 -DBOARD_VARIANT=M2 -DCPU_SPEED=378 -DPSRAM_SPEED=84 -DHDMI_DRIVER=PIO
           cmake --build build_378 -j"$(nproc)"
           mkdir -p out
-          cp build_378/*.uf2 out/frank-snes_m2_378mhz_psram84_145v.uf2
+          cp build_378/*.uf2 out/frank-snes_m2_378mhz_psram84_150v.uf2
 
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2-m2-145v
+          tag_name: v1.2-m2-150v
           files: out/*.uf2
+         
           
