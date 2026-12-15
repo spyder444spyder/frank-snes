@@ -157,7 +157,16 @@ else()
     set(CPU_VOLTAGE "VREG_VOLTAGE_1_50")
 endif()
 
+#
+#  CHANGE - parameters   CPU  RAM VOLTAGE    378 - 84 -1.5V     !!!!!!!!!!!!!!!!!!!
+set(CPU_SPEED "378" CACHE STRING "CPU clock in MHz" FORCE)
+set(PSRAM_SPEED "84" CACHE STRING "PSRAM max frequency in MHz" FORCE)
+set(CPU_VOLTAGE "VREG_VOLTAGE_1_50" CACHE STRING "CPU voltage" FORCE)
 message(STATUS "Board: ${BOARD_VARIANT}, CPU: ${CPU_SPEED} MHz, PSRAM: ${PSRAM_SPEED} MHz, Voltage: ${CPU_VOLTAGE}")
+#
+#
+#
+
 
 include(pico_sdk_import.cmake)
 
