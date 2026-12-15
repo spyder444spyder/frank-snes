@@ -34,7 +34,7 @@ jobs:
           cmake -S . -B build_378 -DBOARD_VARIANT=M2 -DCPU_SPEED=378 -DPSRAM_SPEED=84 -DHDMI_DRIVER=PIO
           cmake --build build_378 -j"$(nproc)"
           mkdir -p out
-          cp build_378/*.uf2 out/frank-snes_m2_378mhz_psram84_150v.uf2
+          cp build_378/*.uf2 out/frank-snes_m2_378_84_1.5v-F11.uf2
 
       - name: Publish Release
         uses: softprops/action-gh-release@v2
